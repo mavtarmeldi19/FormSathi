@@ -60,6 +60,7 @@ nav small{display:block;margin-top:4px;font-size:.73rem;font-weight:400;color:#6
 body.tool #home,body.tool header span{display:none}
 body.tool #back{display:inline-block}
 body.tool header{padding:14px!important}body.tool header h1{font-size:1.4rem}
+textarea{width:100%;padding:10px;margin-top:4px;border:1px solid #cbd5e1;border-radius:12px;font:inherit}
 </style>
 </head>
 <body>
@@ -68,7 +69,7 @@ body.tool header{padding:14px!important}body.tool header h1{font-size:1.4rem}
 <div id="home">
 <div class="card"><h2>Fill your forms without trouble</h2><p>Online government and job forms often ask for a photo, signature or document in a fixed size. FormSathi helps you prepare them on your phone in a few seconds.</p></div>
 <h3>Choose a Tool</h3>
-<nav><button data-t="t1"><i>🖼️</i>Photo / Sign<small>Resize to exact pixels and KB</small></button><button data-t="t2"><i>📑</i>JPG to PDF<small>Turn photos into one PDF</small></button><button data-t="t3"><i>🔗</i>Merge PDF<small>Join PDF files in your order</small></button><button data-t="t4"><i>🗜️</i>Compress<small>Reduce image size without cropping</small></button><button data-t="t5"><i>🎂</i>Age<small>Age as on the cut-off date</small></button><button data-t="t6"><i>🪪</i>Passport<small>8 photos on one 4×6 sheet</small></button></nav>
+<nav><button data-t="t1"><i>🖼️</i>Photo / Sign<small>Resize to exact pixels and KB</small></button><button data-t="t2"><i>📑</i>JPG to PDF<small>Turn photos into one PDF</small></button><button data-t="t3"><i>🔗</i>Merge PDF<small>Join PDF files in your order</small></button><button data-t="t4"><i>🗜️</i>Compress<small>Reduce image size without cropping</small></button><button data-t="t5"><i>🎂</i>Age<small>Age as on the cut-off date</small></button><button data-t="t6"><i>🪪</i>Passport<small>8 photos on one 4×6 sheet</small></button><button data-t="t11"><i>🪄</i>Background Remove<small>White or blue background for your photo</small></button><button data-t="t12"><i>⌨️</i>Typing Test<small>Check your speed and accuracy</small></button><button data-t="t13"><i>📏</i>Unit Converter<small>cm, pixel, inch, foot with DPI</small></button><button data-t="t14"><i>🗂️</i>ZIP Maker<small>Pack many files into one ZIP</small></button></nav>
 <div class="card"><h3>How It Works</h3><p>1. Choose a tool<br>2. Select your file or enter the details<br>3. Check the result, then download</p></div>
 <div class="card"><h3>Why FormSathi?</h3><p>✅ Free to use<br>✅ No login or sign-up<br>✅ Your files stay on your phone</p></div>
 </div>
@@ -112,6 +113,38 @@ body.tool header{padding:14px!important}body.tool header h1{font-size:1.4rem}
 <button class="go" id="g6">Create Sheet</button><div class="out" id="o6"></div>
 </section>
 
+<section id="t11">
+<h2>Background Remove</h2>
+<label>Select Photo<input type="file" id="bimg" accept="image/*"></label>
+<label>New Background<select id="bg"><option value="#ffffff">White</option><option value="#b7d7f5">Light Blue</option><option value="">Transparent (PNG)</option></select></label>
+<p class="note">Works on photos of people. Hair and edges may not be perfect, so check the preview. First use needs internet and takes a little longer.</p>
+<button class="go" id="g11">Remove Background</button><div class="out" id="o11"></div>
+</section>
+
+<section id="t12">
+<h2>Typing Test (1 Minute)</h2>
+<label>Language<select id="tl"><option value="en">English</option><option value="hi">Hindi</option></select></label>
+<p class="card" id="tp" style="margin-top:12px;user-select:none"></p>
+<label>Type here (timer starts with the first letter)<textarea id="ti" rows="6" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"></textarea></label>
+<button class="go" id="tr">New Test</button><div class="out" id="o12"></div>
+</section>
+
+<section id="t13">
+<h2>Unit Converter</h2>
+<label>Value<input type="number" id="uv" value="3.5" step="any"></label>
+<label>From<select id="uf"><option value="cm">Centimetre (cm)</option><option value="mm">Millimetre (mm)</option><option value="in">Inch</option><option value="ft">Foot</option><option value="m">Metre</option><option value="px">Pixel (px)</option></select></label>
+<label>DPI (used for pixels)<input type="number" id="ud" value="300"></label>
+<div class="out" id="o13"></div>
+</section>
+
+<section id="t14">
+<h2>ZIP File Maker</h2>
+<label>Select Files<input type="file" id="zf" multiple></label>
+<label>ZIP File Name<input type="text" id="zn" value="my-files" maxlength="50"></label>
+<p class="note">Select all files together.</p>
+<button class="go" id="g14">Create ZIP</button><div class="out" id="o14"></div>
+</section>
+
 <section id="t2">
 <h2>Convert JPG / PNG to PDF</h2>
 <label>Select Photos<input type="file" id="imgs" accept="image/*" multiple></label><div class="list" id="l2"></div>
@@ -133,7 +166,7 @@ body.tool header{padding:14px!important}body.tool header h1{font-size:1.4rem}
 <script>
 const $=id=>document.getElementById(id);
 function show(){
-  const id=location.hash.slice(1),tool=/^t[1-6]$/.test(id);
+  const id=location.hash.slice(1),tool=/^t\d+$/.test(id)&&!!$(id);
   document.body.classList.toggle("tool",tool);
   document.querySelectorAll("section").forEach(e=>e.classList.toggle("on",e.id===id));
   scrollTo(0,0);
@@ -247,6 +280,59 @@ run("g6","o6",async()=>{
   x.strokeStyle="#999";x.lineWidth=2;
   for(let r=0;r<2;r++)for(let k=0;k<4;k++){const px=44+k*(W+20),py=59+r*(H+20);x.drawImage(one,px,py);x.strokeRect(px,py,W,H)}
   result("o6",await blobOf(c,.95),"passport-sheet.jpg",true);
+});
+const pick=(id,m)=>$(id).files[0]||fail(m);
+let seg;
+function script(src){return new Promise((ok,no)=>{const e=document.createElement("script");e.src=src;e.onload=ok;e.onerror=()=>{e.remove();no()};document.head.append(e)})}
+const MP="https://cdn.jsdelivr.net/npm/@mediapipe/selfie_segmentation@0.1.1675465747/";
+run("g11","o11",async()=>{
+  const i=await load(pick("bimg","Please select a photo first.")),k=Math.min(1,1600/Math.max(i.width,i.height)),W=Math.round(i.width*k),H=Math.round(i.height*k);
+  const[src,sx]=canvas(W,H);sx.drawImage(i,0,0,W,H);
+  let mask;
+  try{
+    if(!seg){
+      if(!window.SelfieSegmentation)await script(MP+"selfie_segmentation.js");
+      const n=new SelfieSegmentation({locateFile:f=>MP+f});n.setOptions({modelSelection:0});await n.initialize();seg=n;
+    }
+    seg.onResults(r=>mask=r.segmentationMask);await seg.send({image:src});
+  }catch(e){fail("Background tool could not load. Check your internet and try again.")}
+  const c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d");
+  x.drawImage(mask,0,0,W,H);x.globalCompositeOperation="source-in";x.drawImage(src,0,0);
+  const col=$("bg").value;if(col){x.globalCompositeOperation="destination-over";x.fillStyle=col;x.fillRect(0,0,W,H)}
+  const type=col?"image/jpeg":"image/png",b=await new Promise(r=>c.toBlob(r,type,.92));
+  result("o11",b,col?"new-background.jpg":"no-background.png",true);
+});
+const TEXT={en:"Success comes to those who practise every day. A government job needs patience, regular study and good typing speed. Read the question carefully before you answer it. Keep your documents ready and fill every form with care. Small efforts made daily become big results over time. Stay calm in the examination hall and use your time wisely. Honest hard work always builds confidence and helps you move ahead in life.",
+hi:"मेहनत करने वालों की कभी हार नहीं होती। रोज थोड़ा अभ्यास करने से गति और शुद्धता दोनों बढ़ती हैं। परीक्षा में हर प्रश्न को ध्यान से पढ़ना चाहिए। अपने सभी कागज पहले से तैयार रखें और फार्म सावधानी से भरें। समय का सही उपयोग ही सफलता की पहली सीढ़ी है। मन शांत रखें और अपने ऊपर विश्वास बनाए रखें।"};
+let tick,began=0;
+function reset(){clearInterval(tick);began=0;$("ti").value="";$("ti").disabled=false;$("o12").textContent="";$("tp").textContent=TEXT[$("tl").value]}
+function score(done){
+  const t=[...$("ti").value.normalize()],ref=[...TEXT[$("tl").value].normalize()],sec=Math.min(60,(Date.now()-began)/1000);
+  const ok=t.filter((c,n)=>c===ref[n]).length,wpm=Math.round(ok/5/(Math.max(sec,1)/60)),acc=t.length?Math.round(ok/t.length*100):0;
+  $("o12").innerHTML=done?`<p><b>${wpm} WPM</b></p><p>Accuracy ${acc}%</p>`:`<p>Time left: ${Math.ceil(60-sec)} sec</p>`;
+  if(done){clearInterval(tick);$("ti").disabled=true}
+}
+$("tl").onchange=$("tr").onclick=reset;reset();
+$("ti").onpaste=$("ti").ondrop=e=>e.preventDefault();
+$("ti").oninput=()=>{
+  if(!began){began=Date.now();tick=setInterval(()=>score(Date.now()-began>=60000),500);score(false)}
+  if(Date.now()-began>=60000||$("ti").value.length>=TEXT[$("tl").value].length)score(true);
+};
+const PER={cm:1,mm:.1,in:2.54,ft:30.48,m:100};
+function convert(){
+  const v=parseFloat($("uv").value),dpi=+$("ud").value,f=$("uf").value;
+  if(isNaN(v)||!(dpi>0)){$("o13").textContent="Please enter a value and DPI.";return}
+  const cm=f==="px"?v/dpi*2.54:v*PER[f],fmt=n=>+n.toFixed(4);
+  $("o13").innerHTML=[["Pixel",Math.round(cm/2.54*dpi)],["cm",fmt(cm)],["mm",fmt(cm*10)],["Inch",fmt(cm/2.54)],["Foot",fmt(cm/30.48)],["Metre",fmt(cm/100)]].map(([n,x])=>`<p><b>${x}</b> ${n}</p>`).join("");
+}
+["uv","uf","ud"].forEach(id=>$(id).oninput=convert);convert();
+run("g14","o14",async()=>{
+  const fs=[...$("zf").files];if(!fs.length)fail("Please select files first.");
+  if(fs.reduce((a,f)=>a+f.size,0)>2e8)fail("Please keep the total size under 200 MB.");
+  if(!window.JSZip)try{await script("https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js")}catch(e){fail("ZIP tool could not load. Check your internet and try again.")}
+  const z=new JSZip(),used=new Set();
+  fs.forEach(f=>{let n=f.name,k=1;while(used.has(n))n=f.name.replace(/(\.[^.]*)?$/,"-"+(++k)+"$1");used.add(n);z.file(n,f)});
+  result("o14",await z.generateAsync({type:"blob",compression:"DEFLATE"}),($("zn").value.trim().replace(/[\\/:*?"<>|]/g,"")||"my-files")+".zip");
 });
 run("g2","o2",async()=>{
   const fs=[...files.l2];if(!fs.length)fail("Please select photos first.");
