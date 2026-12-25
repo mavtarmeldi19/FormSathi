@@ -54,7 +54,7 @@ nav{display:grid!important;grid-template-columns:repeat(3,1fr)}
 <body>
 <div class="w">
 <header><h1>📄 FormSathi</h1><p>Free Tools for Government Forms</p><span>✅ Free • No Login • 100% Private</span></header>
-<nav><button class="on" data-t="t1"><i>🖼️</i>Photo / Sign</button><button data-t="t2"><i>📑</i>JPG to PDF</button><button data-t="t3"><i>🔗</i>Merge PDF</button><button data-t="t4"><i>🗜️</i>Compress</button><button data-t="t5"><i>🎂</i>Age</button></nav>
+<nav><button class="on" data-t="t1"><i>🖼️</i>Photo / Sign</button><button data-t="t2"><i>📑</i>JPG to PDF</button><button data-t="t3"><i>🔗</i>Merge PDF</button><button data-t="t4"><i>🗜️</i>Compress</button><button data-t="t5"><i>🎂</i>Age</button><button data-t="t6"><i>🪪</i>Passport</button></nav>
 
 <section id="t1" class="on">
 <h2>Photo / Signature Resize</h2>
@@ -85,6 +85,13 @@ nav{display:grid!important;grid-template-columns:repeat(3,1fr)}
 <label>Age as on Date</label><div class="dt" id="on"></div>
 <p class="note">Enter the cut-off date given in the form notification.</p>
 <button class="go" id="g5">Calculate Age</button><div class="out" id="o5"></div>
+</section>
+
+<section id="t6">
+<h2>Passport Photo Sheet</h2>
+<label>Select Photo<input type="file" id="pimg" accept="image/*"></label>
+<p class="note">Makes 8 photos (35×45 mm) on one 4×6 inch sheet. Use a front-facing photo with the face in the centre. Print at actual size.</p>
+<button class="go" id="g6">Create Sheet</button><div class="out" id="o6"></div>
 </section>
 
 <section id="t2">
@@ -209,6 +216,14 @@ run("g5","o5",async()=>{
   if(a>b)fail("Date of birth cannot be after the selected date.");
   const[y,m,d,t]=age(a,b);
   $("o5").innerHTML=`<p style="font-size:1.12rem;font-weight:800;color:#4f46e5">${pl(y,"Year")} ${pl(m,"Month")} ${pl(d,"Day")}</p><p>Total ${t.toLocaleString("en-IN")} Days</p>`;
+});
+run("g6","o6",async()=>{
+  const f=$("pimg").files[0];if(!f)fail("Please select a photo first.");
+  const i=await load(f),W=413,H=531,s=Math.max(W/i.width,H/i.height),[one,o]=canvas(W,H),[c,x]=canvas(1800,1200);
+  o.drawImage(i,(W-i.width*s)/2,(H-i.height*s)/2,i.width*s,i.height*s);
+  x.strokeStyle="#999";x.lineWidth=2;
+  for(let r=0;r<2;r++)for(let k=0;k<4;k++){const px=44+k*(W+20),py=59+r*(H+20);x.drawImage(one,px,py);x.strokeRect(px,py,W,H)}
+  result("o6",await blobOf(c,.95),"passport-sheet.jpg",true);
 });
 run("g2","o2",async()=>{
   const fs=[...files.l2];if(!fs.length)fail("Please select photos first.");
