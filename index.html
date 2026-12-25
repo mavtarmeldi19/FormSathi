@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="hi">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>FormSathi – Photo Resize KB, Signature Resize, JPG to PDF, Merge PDF</title>
-<meta name="description" content="Sarkari form ke liye photo aur signature ko 20KB, 50KB me resize karein, JPG to PDF banayein, PDF jodein. Free, files aapke phone me hi rehti hain.">
+<meta name="description" content="Free tools for government forms: resize photo and signature to 20KB or 50KB, convert JPG to PDF, merge PDF, compress images and calculate age. Files stay on your phone.">
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:system-ui,sans-serif;background:#f4f6fb;color:#1e293b;line-height:1.6}
@@ -47,58 +47,59 @@ input,select{border-radius:12px}
 .pv small{display:block;margin-top:12px;color:#64748b}
 nav{gap:6px!important;margin-left:4px!important;margin-right:4px!important}nav button{font-size:.75rem!important;min-width:0}
 nav{display:grid!important;grid-template-columns:repeat(3,1fr)}
+.dt{display:grid;grid-template-columns:1fr 1.6fr 1.2fr;gap:8px}
 </style>
 </head>
 <body>
 <div class="w">
-<header><h1>📄 FormSathi</h1><p>Sarkari form ke free tools</p><span>✅ Free • Bina login • Files safe</span></header>
+<header><h1>📄 FormSathi</h1><p>Free Tools for Government Forms</p><span>✅ Free • No Login • 100% Private</span></header>
 <nav><button class="on" data-t="t1"><i>🖼️</i>Photo / Sign</button><button data-t="t2"><i>📑</i>JPG to PDF</button><button data-t="t3"><i>🔗</i>Merge PDF</button><button data-t="t4"><i>🗜️</i>Compress</button><button data-t="t5"><i>🎂</i>Age</button></nav>
 
 <section id="t1" class="on">
 <h2>Photo / Signature Resize</h2>
-<label>Photo chunein<input type="file" id="img" accept="image/*"></label>
-<label>Kya banana hai?<select id="preset">
-<option value="200,230,50">Photo (200×230, 50 KB tak)</option>
-<option value="140,60,20">Signature (140×60, 20 KB tak)</option>
-<option value="350,450,100">Passport size (350×450, 100 KB tak)</option>
-<option value="custom">Apna size</option></select></label>
+<label>Select Photo<input type="file" id="img" accept="image/*"></label>
+<label>Document Type<select id="preset">
+<option value="200,230,50">Photo (200×230, up to 50 KB)</option>
+<option value="140,60,20">Signature (140×60, up to 20 KB)</option>
+<option value="350,450,100">Passport size (350×450, up to 100 KB)</option>
+<option value="custom">Custom Size</option></select></label>
 <label>Width (px)<input type="number" id="wd" value="200"></label>
 <label>Height (px)<input type="number" id="ht" value="230"></label>
-<label>Zyada se zyada size (KB)<input type="number" id="kb" value="50"></label>
-<p class="note">Form ke notification me likha size zaroor check karein. Photo beech se crop hoti hai.</p>
-<button class="go" id="g1">Resize karein</button><div class="out" id="o1"></div>
+<label>Maximum File Size (KB)<input type="number" id="kb" value="50"></label>
+<p class="note">Check the size given in the form notification. The photo is cropped from the centre.</p>
+<button class="go" id="g1">Resize Photo</button><div class="out" id="o1"></div>
 </section>
 
 <section id="t4">
-<h2>Image Compress (bina crop)</h2>
-<label>Photo chunein<input type="file" id="cimg" accept="image/*"></label>
-<label>Zyada se zyada size (KB)<input type="number" id="ckb" value="100"></label>
-<p class="note">Poori photo rahegi. Bahut kam KB rakhne par quality ghategi, preview dekh lein.</p>
-<button class="go" id="g4">Compress karein</button><div class="out" id="o4"></div>
+<h2>Compress Image (No Cropping)</h2>
+<label>Select Photo<input type="file" id="cimg" accept="image/*"></label>
+<label>Maximum File Size (KB)<input type="number" id="ckb" value="100"></label>
+<p class="note">The full photo is kept. Very small sizes reduce quality, so check the preview.</p>
+<button class="go" id="g4">Compress Image</button><div class="out" id="o4"></div>
 </section>
 
 <section id="t5">
-<h2>Age Calculator (Umar)</h2>
-<label>Janm tareekh<input type="date" id="dob"></label>
-<label>Kis tareekh tak umar chahiye?<input type="date" id="on"></label>
-<p class="note">Form ke notification me likhi cut-off tareekh bharein.</p>
-<button class="go" id="g5">Umar nikalein</button><div class="out" id="o5"></div>
+<h2>Age Calculator</h2>
+<label>Date of Birth</label><div class="dt" id="dob"></div>
+<label>Age as on Date</label><div class="dt" id="on"></div>
+<p class="note">Enter the cut-off date given in the form notification.</p>
+<button class="go" id="g5">Calculate Age</button><div class="out" id="o5"></div>
 </section>
 
 <section id="t2">
-<h2>JPG / PNG se PDF</h2>
-<label>Ek ya zyada photos chunein<input type="file" id="imgs" accept="image/*" multiple></label><div class="list" id="l2"></div>
-<button class="go" id="g2">PDF banayein</button><div class="out" id="o2"></div>
+<h2>Convert JPG / PNG to PDF</h2>
+<label>Select Photos<input type="file" id="imgs" accept="image/*" multiple></label><div class="list" id="l2"></div>
+<button class="go" id="g2">Create PDF</button><div class="out" id="o2"></div>
 </section>
 
 <section id="t3">
-<h2>Merge PDF (PDF Jodein)</h2>
-<label>Do ya zyada PDF chunein<input type="file" id="pdfs" accept="application/pdf" multiple></label><div class="list" id="l3"></div>
-<p class="note">PDF upar se niche ke order me judengi. ⬆️ ⬇️ se order badlein. Aur PDF jodne ke liye dobara chunein.</p>
-<button class="go" id="g3">Merge karein</button><div class="out" id="o3"></div>
+<h2>Merge PDF</h2>
+<label>Select PDF Files<input type="file" id="pdfs" accept="application/pdf" multiple></label><div class="list" id="l3"></div>
+<p class="note">Files are merged from top to bottom. Use ⬆️ ⬇️ to change the order. Select again to add more files.</p>
+<button class="go" id="g3">Merge Files</button><div class="out" id="o3"></div>
 </section>
 
-<p class="note">🔒 Aapki files kahin upload nahi hoti, sab kaam aapke phone me hota hai.</p>
+<p class="note">🔒 Your files are never uploaded. Everything is processed on your phone.</p>
 <footer>© 2026 FormSathi</footer>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
@@ -138,8 +139,8 @@ async function preview(out,blob){
       c.width=v.width;c.height=v.height;l.textContent="Page "+n+" / "+d.numPages;box.append(l,c);
       await pg.render({canvasContext:c.getContext("2d"),viewport:v}).promise;
     }
-    if(d.numPages>max)box.append("Baaki pages download karke dekhein.");
-  }catch(e){box.textContent="Preview nahi dikh paya, download karke check karein."}
+    if(d.numPages>max)box.append("Download the file to view the remaining pages.");
+  }catch(e){box.textContent="Preview not available. Please download the file to check it."}
 }
 function load(f){return new Promise((ok,no)=>{const i=new Image(),u=URL.createObjectURL(f);i.onload=()=>{URL.revokeObjectURL(u);ok(i)};i.onerror=no;i.src=u})}
 function canvas(w,h){const c=document.createElement("canvas");c.width=w;c.height=h;const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,w,h);return[c,x]}
@@ -149,26 +150,26 @@ function result(out,blob,name,preview){
   $(out).innerHTML=(preview?`<img src="${u}" alt="result">`:"")+`<p>Size: ${(blob.size/1024).toFixed(1)} KB</p><a href="${u}" download="${name}">⬇️ Download</a>`;
 }
 function run(btn,out,fn){$(btn).onclick=async()=>{
-  $(btn).disabled=true;$(out).textContent="Ho raha hai...";
-  try{await fn()}catch(e){$(out).textContent=e.user||"Yeh file nahi khul payi. Dusri file try karein."}
+  $(btn).disabled=true;$(out).textContent="Processing...";
+  try{await fn()}catch(e){$(out).textContent=e.user||"This file could not be opened. Please try another file."}
   $(btn).disabled=false;
 }}
 const fail=m=>{throw{user:m}};
 run("g1","o1",async()=>{
-  const f=$("img").files[0];if(!f)fail("Pehle photo chunein.");
+  const f=$("img").files[0];if(!f)fail("Please select a photo first.");
   const w=+$("wd").value,h=+$("ht").value,max=+$("kb").value*1024;
-  if(!(w>0&&h>0&&max>0&&w<=4000&&h<=4000))fail("Width, height aur KB sahi bharein.");
+  if(!(w>0&&h>0&&max>0&&w<=4000&&h<=4000))fail("Please enter a valid width, height and size.");
   const i=await load(f),[c,x]=canvas(w,h),s=Math.max(w/i.width,h/i.height);
   x.drawImage(i,(w-i.width*s)/2,(h-i.height*s)/2,i.width*s,i.height*s);
   let q=.95,b=await blobOf(c,q);
   while(b.size>max&&q>.1){q-=.05;b=await blobOf(c,q)}
-  if(b.size>max)fail("Itne kam KB me nahi ho paya. Width/height chhoti karein.");
+  if(b.size>max)fail("Could not reach this size. Please reduce the width or height.");
   result("o1",b,"resized.jpg",true);
 });
 run("g4","o4",async()=>{
-  const f=$("cimg").files[0];if(!f)fail("Pehle photo chunein.");
-  const max=+$("ckb").value*1024;if(!(max>=5120))fail("Kam se kam 5 KB likhein.");
-  if(f.size<=max&&f.type==="image/jpeg")fail("Yeh photo pehle se "+(f.size/1024).toFixed(1)+" KB ki hai, compress ki zarurat nahi.");
+  const f=$("cimg").files[0];if(!f)fail("Please select a photo first.");
+  const max=+$("ckb").value*1024;if(!(max>=5120))fail("Please enter at least 5 KB.");
+  if(f.size<=max&&f.type==="image/jpeg")fail("This photo is already "+(f.size/1024).toFixed(1)+" KB. No compression needed.");
   const i=await load(f);let k=Math.min(1,3000/Math.max(i.width,i.height)),b,w,h;
   for(let n=0;n<25;n++){
     w=Math.max(1,Math.round(i.width*k));h=Math.max(1,Math.round(i.height*k));
@@ -176,11 +177,26 @@ run("g4","o4",async()=>{
     for(const q of[.9,.8,.7,.6,.5]){b=await blobOf(c,q);if(b.size<=max)break}
     if(b.size<=max)break;k*=.85;
   }
-  if(b.size>max)fail("Itne kam KB me nahi ho paya.");
+  if(b.size>max)fail("Could not reach this size.");
   result("o4",b,"compressed.jpg",true);
-  $("o4").insertAdjacentHTML("afterbegin",`<p>Pehle: ${(f.size/1024).toFixed(1)} KB • Ab: ${w}×${h} px</p>`);
+  $("o4").insertAdjacentHTML("afterbegin",`<p>Original: ${(f.size/1024).toFixed(1)} KB • New: ${w}×${h} px</p>`);
 });
-const td=new Date();$("on").value=new Date(td-td.getTimezoneOffset()*6e4).toISOString().slice(0,10);
+const td=new Date();
+["dob","on"].forEach(id=>{
+  const mk=(name,list)=>{const e=document.createElement("select");e.setAttribute("aria-label",name);e.add(new Option(name,""));list.forEach(([t,v])=>e.add(new Option(t,v)));$(id).append(e)};
+  const two=n=>String(n).padStart(2,"0");
+  mk("Day",Array.from({length:31},(_,i)=>[i+1,two(i+1)]));
+  mk("Month","January February March April May June July August September October November December".split(" ").map((t,i)=>[t,two(i+1)]));
+  mk("Year",Array.from({length:101},(_,i)=>{const y=td.getFullYear()+5-i;return[y,y]}));
+});
+[...$("on").children].forEach((e,i)=>e.value=[String(td.getDate()).padStart(2,"0"),String(td.getMonth()+1).padStart(2,"0"),td.getFullYear()][i]);
+function date(id){
+  const[d,m,y]=[...$(id).children].map(e=>e.value);if(!d||!m||!y)return "";
+  const v=y+"-"+m+"-"+d,t=new Date(v+"T00:00:00Z");
+  if(isNaN(t)||t.toISOString().slice(0,10)!==v)fail("This date does not exist. Please check the day and month.");
+  return v;
+}
+const pl=(n,w)=>n+" "+w+(n===1?"":"s");
 function age(a,b){
   const[y,m,d]=a.split("-").map(Number),end=Date.parse(b);
   const add=n=>{const last=new Date(Date.UTC(y,m+n,0)).getUTCDate();return Date.UTC(y,m-1+n,Math.min(d,last))};
@@ -188,13 +204,13 @@ function age(a,b){
   return[Math.floor(n/12),n%12,Math.round((end-add(n))/864e5),Math.round((end-Date.parse(a))/864e5)];
 }
 run("g5","o5",async()=>{
-  const a=$("dob").value,b=$("on").value;if(!a||!b)fail("Dono tareekh bharein.");
-  if(a>b)fail("Janm tareekh baad ki nahi ho sakti.");
+  const a=date("dob"),b=date("on");if(!a||!b)fail("Please enter both dates.");
+  if(a>b)fail("Date of birth cannot be after the selected date.");
   const[y,m,d,t]=age(a,b);
-  $("o5").innerHTML=`<p style="font-size:1.3rem;font-weight:700;color:#4f46e5">${y} saal ${m} mahine ${d} din</p><p>Kul ${t.toLocaleString("en-IN")} din</p>`;
+  $("o5").innerHTML=`<p style="font-size:1.3rem;font-weight:700;color:#4f46e5">${pl(y,"Year")} ${pl(m,"Month")} ${pl(d,"Day")}</p><p>Total ${t.toLocaleString("en-IN")} Days</p>`;
 });
 run("g2","o2",async()=>{
-  const fs=[...files.l2];if(!fs.length)fail("Pehle photos chunein.");
+  const fs=[...files.l2];if(!fs.length)fail("Please select photos first.");
   const doc=await PDFLib.PDFDocument.create();
   for(const f of fs){
     const i=await load(f),k=Math.min(1,2000/Math.max(i.width,i.height)),w=Math.round(i.width*k),h=Math.round(i.height*k),[c,x]=canvas(w,h);
@@ -206,7 +222,7 @@ run("g2","o2",async()=>{
   const out=new Blob([await doc.save()],{type:"application/pdf"});result("o2",out,"photos.pdf");await preview("o2",out);
 });
 run("g3","o3",async()=>{
-  const fs=[...files.l3];if(fs.length<2)fail("Kam se kam 2 PDF chunein.");
+  const fs=[...files.l3];if(fs.length<2)fail("Please select at least 2 PDF files.");
   const doc=await PDFLib.PDFDocument.create();
   for(const f of fs){const s=await PDFLib.PDFDocument.load(await f.arrayBuffer());(await doc.copyPages(s,s.getPageIndices())).forEach(p=>doc.addPage(p))}
   const out=new Blob([await doc.save()],{type:"application/pdf"});result("o3",out,"merged.pdf");await preview("o3",out);
