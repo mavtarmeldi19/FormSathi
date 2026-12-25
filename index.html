@@ -38,12 +38,19 @@ input,select{border-radius:12px}
 .go{background:linear-gradient(90deg,#16a34a,#0d9488);border-radius:14px;box-shadow:0 8px 18px #16a34a40}
 .go:active{transform:scale(.98)}.go:disabled{opacity:.6}
 .out a{background:linear-gradient(90deg,#4f46e5,#9333ea);border-radius:14px}
+.list div{display:flex;align-items:center;gap:8px;margin-top:8px;padding:8px;border:1px solid #e2e8f0;border-radius:12px;font-size:.82rem}
+.list img{width:42px;height:42px;object-fit:cover;border-radius:6px}
+.list span{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.list button{width:36px;height:36px;border:0;border-radius:8px;background:#eef2ff;color:#1e293b;font-size:1rem}
+.list button:disabled{opacity:.3}
+.pv canvas{width:100%;height:auto;margin-top:6px;border:1px solid #cbd5e1;border-radius:6px}
+.pv small{display:block;margin-top:12px;color:#64748b}
 </style>
 </head>
 <body>
 <div class="w">
 <header><h1>📄 FormSathi</h1><p>Sarkari form ke free tools</p><span>✅ Free • Bina login • Files safe</span></header>
-<nav><button class="on" data-t="t1"><i>🖼️</i>Photo / Sign</button><button data-t="t2"><i>📑</i>JPG to PDF</button><button data-t="t3"><i>🔗</i>PDF Jodein</button></nav>
+<nav><button class="on" data-t="t1"><i>🖼️</i>Photo / Sign</button><button data-t="t2"><i>📑</i>JPG to PDF</button><button data-t="t3"><i>🔗</i>Merge PDF</button></nav>
 
 <section id="t1" class="on">
 <h2>Photo / Signature Resize</h2>
@@ -62,21 +69,22 @@ input,select{border-radius:12px}
 
 <section id="t2">
 <h2>JPG / PNG se PDF</h2>
-<label>Ek ya zyada photos chunein<input type="file" id="imgs" accept="image/*" multiple></label>
+<label>Ek ya zyada photos chunein<input type="file" id="imgs" accept="image/*" multiple></label><div class="list" id="l2"></div>
 <button class="go" id="g2">PDF banayein</button><div class="out" id="o2"></div>
 </section>
 
 <section id="t3">
-<h2>PDF Jodein (Merge)</h2>
-<label>Do ya zyada PDF chunein<input type="file" id="pdfs" accept="application/pdf" multiple></label>
-<p class="note">PDF usi order me judengi jis order me list hoti hain.</p>
-<button class="go" id="g3">Jodein</button><div class="out" id="o3"></div>
+<h2>Merge PDF (PDF Jodein)</h2>
+<label>Do ya zyada PDF chunein<input type="file" id="pdfs" accept="application/pdf" multiple></label><div class="list" id="l3"></div>
+<p class="note">PDF upar se niche ke order me judengi. ⬆️ ⬇️ se order badlein. Aur PDF jodne ke liye dobara chunein.</p>
+<button class="go" id="g3">Merge karein</button><div class="out" id="o3"></div>
 </section>
 
 <p class="note">🔒 Aapki files kahin upload nahi hoti, sab kaam aapke phone me hota hai.</p>
 <footer>© 2026 FormSathi</footer>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script>
 const $=id=>document.getElementById(id);
 document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{
@@ -84,6 +92,37 @@ document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{
   b.classList.add("on");$(b.dataset.t).classList.add("on");
 });
 $("preset").onchange=e=>{if(e.target.value==="custom")return;[$("wd").value,$("ht").value,$("kb").value]=e.target.value.split(",")};
+const files={l2:[],l3:[]};
+function draw(id,out){
+  const box=$(id),a=files[id];box.textContent="";
+  a.forEach((f,n)=>{
+    const row=document.createElement("div");
+    if(id==="l2"){const im=new Image();im.src=URL.createObjectURL(f);im.onload=()=>URL.revokeObjectURL(im.src);row.append(im)}
+    const t=document.createElement("span");t.textContent=(n+1)+". "+f.name;row.append(t);
+    [["⬆️",-1],["⬇️",1],["❌",0]].forEach(([c,d])=>{
+      const b=document.createElement("button");b.textContent=c;b.disabled=d!==0&&!a[n+d];
+      b.onclick=()=>{if(d)[a[n],a[n+d]]=[a[n+d],a[n]];else a.splice(n,1);$(out).textContent="";draw(id,out)};
+      row.append(b);
+    });
+    box.append(row);
+  });
+}
+[["imgs","l2","o2"],["pdfs","l3","o3"]].forEach(([inp,id,out])=>$(inp).onchange=e=>{
+  files[id].push(...e.target.files);e.target.value="";$(out).textContent="";draw(id,out);
+});
+async function preview(out,blob){
+  const box=document.createElement("div");box.className="pv";$(out).append(box);
+  try{
+    pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+    const d=await pdfjsLib.getDocument({data:await blob.arrayBuffer(),isEvalSupported:false}).promise,max=Math.min(d.numPages,20);
+    for(let n=1;n<=max;n++){
+      const pg=await d.getPage(n),v=pg.getViewport({scale:700/pg.getViewport({scale:1}).width}),c=document.createElement("canvas"),l=document.createElement("small");
+      c.width=v.width;c.height=v.height;l.textContent="Page "+n+" / "+d.numPages;box.append(l,c);
+      await pg.render({canvasContext:c.getContext("2d"),viewport:v}).promise;
+    }
+    if(d.numPages>max)box.append("Baaki pages download karke dekhein.");
+  }catch(e){box.textContent="Preview nahi dikh paya, download karke check karein."}
+}
 function load(f){return new Promise((ok,no)=>{const i=new Image(),u=URL.createObjectURL(f);i.onload=()=>{URL.revokeObjectURL(u);ok(i)};i.onerror=no;i.src=u})}
 function canvas(w,h){const c=document.createElement("canvas");c.width=w;c.height=h;const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,w,h);return[c,x]}
 const blobOf=(c,q)=>new Promise(r=>c.toBlob(r,"image/jpeg",q));
@@ -109,7 +148,7 @@ run("g1","o1",async()=>{
   result("o1",b,"resized.jpg",true);
 });
 run("g2","o2",async()=>{
-  const fs=[...$("imgs").files];if(!fs.length)fail("Pehle photos chunein.");
+  const fs=[...files.l2];if(!fs.length)fail("Pehle photos chunein.");
   const doc=await PDFLib.PDFDocument.create();
   for(const f of fs){
     const i=await load(f),k=Math.min(1,2000/Math.max(i.width,i.height)),w=Math.round(i.width*k),h=Math.round(i.height*k),[c,x]=canvas(w,h);
@@ -118,13 +157,13 @@ run("g2","o2",async()=>{
     const land=w>h,pw=land?842:595,ph=land?595:842,s=Math.min(pw/w,ph/h);
     doc.addPage([pw,ph]).drawImage(j,{x:(pw-w*s)/2,y:(ph-h*s)/2,width:w*s,height:h*s});
   }
-  result("o2",new Blob([await doc.save()],{type:"application/pdf"}),"photos.pdf");
+  const out=new Blob([await doc.save()],{type:"application/pdf"});result("o2",out,"photos.pdf");await preview("o2",out);
 });
 run("g3","o3",async()=>{
-  const fs=[...$("pdfs").files];if(fs.length<2)fail("Kam se kam 2 PDF chunein.");
+  const fs=[...files.l3];if(fs.length<2)fail("Kam se kam 2 PDF chunein.");
   const doc=await PDFLib.PDFDocument.create();
   for(const f of fs){const s=await PDFLib.PDFDocument.load(await f.arrayBuffer());(await doc.copyPages(s,s.getPageIndices())).forEach(p=>doc.addPage(p))}
-  result("o3",new Blob([await doc.save()],{type:"application/pdf"}),"merged.pdf");
+  const out=new Blob([await doc.save()],{type:"application/pdf"});result("o3",out,"merged.pdf");await preview("o3",out);
 });
 </script>
 </body>
