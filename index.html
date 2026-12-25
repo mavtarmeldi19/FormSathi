@@ -46,12 +46,13 @@ input,select{border-radius:12px}
 .pv canvas{width:100%;height:auto;margin-top:6px;border:1px solid #cbd5e1;border-radius:6px}
 .pv small{display:block;margin-top:12px;color:#64748b}
 nav{gap:6px!important;margin-left:4px!important;margin-right:4px!important}nav button{font-size:.75rem!important;min-width:0}
+nav{display:grid!important;grid-template-columns:repeat(3,1fr)}
 </style>
 </head>
 <body>
 <div class="w">
 <header><h1>📄 FormSathi</h1><p>Sarkari form ke free tools</p><span>✅ Free • Bina login • Files safe</span></header>
-<nav><button class="on" data-t="t1"><i>🖼️</i>Photo / Sign</button><button data-t="t2"><i>📑</i>JPG to PDF</button><button data-t="t3"><i>🔗</i>Merge PDF</button><button data-t="t4"><i>🗜️</i>Compress</button></nav>
+<nav><button class="on" data-t="t1"><i>🖼️</i>Photo / Sign</button><button data-t="t2"><i>📑</i>JPG to PDF</button><button data-t="t3"><i>🔗</i>Merge PDF</button><button data-t="t4"><i>🗜️</i>Compress</button><button data-t="t5"><i>🎂</i>Age</button></nav>
 
 <section id="t1" class="on">
 <h2>Photo / Signature Resize</h2>
@@ -74,6 +75,14 @@ nav{gap:6px!important;margin-left:4px!important;margin-right:4px!important}nav b
 <label>Zyada se zyada size (KB)<input type="number" id="ckb" value="100"></label>
 <p class="note">Poori photo rahegi. Bahut kam KB rakhne par quality ghategi, preview dekh lein.</p>
 <button class="go" id="g4">Compress karein</button><div class="out" id="o4"></div>
+</section>
+
+<section id="t5">
+<h2>Age Calculator (Umar)</h2>
+<label>Janm tareekh<input type="date" id="dob"></label>
+<label>Kis tareekh tak umar chahiye?<input type="date" id="on"></label>
+<p class="note">Form ke notification me likhi cut-off tareekh bharein.</p>
+<button class="go" id="g5">Umar nikalein</button><div class="out" id="o5"></div>
 </section>
 
 <section id="t2">
@@ -170,6 +179,19 @@ run("g4","o4",async()=>{
   if(b.size>max)fail("Itne kam KB me nahi ho paya.");
   result("o4",b,"compressed.jpg",true);
   $("o4").insertAdjacentHTML("afterbegin",`<p>Pehle: ${(f.size/1024).toFixed(1)} KB • Ab: ${w}×${h} px</p>`);
+});
+const td=new Date();$("on").value=new Date(td-td.getTimezoneOffset()*6e4).toISOString().slice(0,10);
+function age(a,b){
+  const[y,m,d]=a.split("-").map(Number),end=Date.parse(b);
+  const add=n=>{const last=new Date(Date.UTC(y,m+n,0)).getUTCDate();return Date.UTC(y,m-1+n,Math.min(d,last))};
+  let n=(+b.slice(0,4)-y)*12+(+b.slice(5,7)-m);if(add(n)>end)n--;
+  return[Math.floor(n/12),n%12,Math.round((end-add(n))/864e5),Math.round((end-Date.parse(a))/864e5)];
+}
+run("g5","o5",async()=>{
+  const a=$("dob").value,b=$("on").value;if(!a||!b)fail("Dono tareekh bharein.");
+  if(a>b)fail("Janm tareekh baad ki nahi ho sakti.");
+  const[y,m,d,t]=age(a,b);
+  $("o5").innerHTML=`<p style="font-size:1.3rem;font-weight:700;color:#4f46e5">${y} saal ${m} mahine ${d} din</p><p>Kul ${t.toLocaleString("en-IN")} din</p>`;
 });
 run("g2","o2",async()=>{
   const fs=[...files.l2];if(!fs.length)fail("Pehle photos chunein.");
