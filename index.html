@@ -45,12 +45,13 @@ input,select{border-radius:12px}
 .list button:disabled{opacity:.3}
 .pv canvas{width:100%;height:auto;margin-top:6px;border:1px solid #cbd5e1;border-radius:6px}
 .pv small{display:block;margin-top:12px;color:#64748b}
+nav{gap:6px!important;margin-left:4px!important;margin-right:4px!important}nav button{font-size:.75rem!important;min-width:0}
 </style>
 </head>
 <body>
 <div class="w">
 <header><h1>📄 FormSathi</h1><p>Sarkari form ke free tools</p><span>✅ Free • Bina login • Files safe</span></header>
-<nav><button class="on" data-t="t1"><i>🖼️</i>Photo / Sign</button><button data-t="t2"><i>📑</i>JPG to PDF</button><button data-t="t3"><i>🔗</i>Merge PDF</button></nav>
+<nav><button class="on" data-t="t1"><i>🖼️</i>Photo / Sign</button><button data-t="t2"><i>📑</i>JPG to PDF</button><button data-t="t3"><i>🔗</i>Merge PDF</button><button data-t="t4"><i>🗜️</i>Compress</button></nav>
 
 <section id="t1" class="on">
 <h2>Photo / Signature Resize</h2>
@@ -65,6 +66,14 @@ input,select{border-radius:12px}
 <label>Zyada se zyada size (KB)<input type="number" id="kb" value="50"></label>
 <p class="note">Form ke notification me likha size zaroor check karein. Photo beech se crop hoti hai.</p>
 <button class="go" id="g1">Resize karein</button><div class="out" id="o1"></div>
+</section>
+
+<section id="t4">
+<h2>Image Compress (bina crop)</h2>
+<label>Photo chunein<input type="file" id="cimg" accept="image/*"></label>
+<label>Zyada se zyada size (KB)<input type="number" id="ckb" value="100"></label>
+<p class="note">Poori photo rahegi. Bahut kam KB rakhne par quality ghategi, preview dekh lein.</p>
+<button class="go" id="g4">Compress karein</button><div class="out" id="o4"></div>
 </section>
 
 <section id="t2">
@@ -146,6 +155,21 @@ run("g1","o1",async()=>{
   while(b.size>max&&q>.1){q-=.05;b=await blobOf(c,q)}
   if(b.size>max)fail("Itne kam KB me nahi ho paya. Width/height chhoti karein.");
   result("o1",b,"resized.jpg",true);
+});
+run("g4","o4",async()=>{
+  const f=$("cimg").files[0];if(!f)fail("Pehle photo chunein.");
+  const max=+$("ckb").value*1024;if(!(max>=5120))fail("Kam se kam 5 KB likhein.");
+  if(f.size<=max&&f.type==="image/jpeg")fail("Yeh photo pehle se "+(f.size/1024).toFixed(1)+" KB ki hai, compress ki zarurat nahi.");
+  const i=await load(f);let k=Math.min(1,3000/Math.max(i.width,i.height)),b,w,h;
+  for(let n=0;n<25;n++){
+    w=Math.max(1,Math.round(i.width*k));h=Math.max(1,Math.round(i.height*k));
+    const[c,x]=canvas(w,h);x.drawImage(i,0,0,w,h);
+    for(const q of[.9,.8,.7,.6,.5]){b=await blobOf(c,q);if(b.size<=max)break}
+    if(b.size<=max)break;k*=.85;
+  }
+  if(b.size>max)fail("Itne kam KB me nahi ho paya.");
+  result("o4",b,"compressed.jpg",true);
+  $("o4").insertAdjacentHTML("afterbegin",`<p>Pehle: ${(f.size/1024).toFixed(1)} KB • Ab: ${w}×${h} px</p>`);
 });
 run("g2","o2",async()=>{
   const fs=[...files.l2];if(!fs.length)fail("Pehle photos chunein.");
