@@ -61,6 +61,7 @@ body.tool #home,body.tool header span{display:none}
 body.tool #back{display:inline-block}
 body.tool header{padding:14px!important}body.tool header h1{font-size:1.4rem}
 textarea{width:100%;padding:10px;margin-top:4px;border:1px solid #cbd5e1;border-radius:12px;font:inherit}
+.ur{display:grid;grid-template-columns:1fr 1.2fr;gap:10px;margin-top:8px}
 </style>
 </head>
 <body>
@@ -131,10 +132,12 @@ textarea{width:100%;padding:10px;margin-top:4px;border:1px solid #cbd5e1;border-
 
 <section id="t13">
 <h2>Unit Converter</h2>
-<label>Value<input type="number" id="uv" value="3.5" step="any"></label>
-<label>From<select id="uf"><option value="cm">Centimetre (cm)</option><option value="mm">Millimetre (mm)</option><option value="in">Inch</option><option value="ft">Foot</option><option value="m">Metre</option><option value="px">Pixel (px)</option></select></label>
-<label>DPI (used for pixels)<input type="number" id="ud" value="300"></label>
-<div class="out" id="o13"></div>
+<p class="note" id="uh1" style="text-align:left;margin:0"></p>
+<p id="uh2" style="font-size:1.8rem;font-weight:800;color:#4f46e5;margin-bottom:8px;overflow-wrap:anywhere"></p>
+<div class="ur"><input type="number" id="uv" value="1" step="any" aria-label="From value"><select id="uf" aria-label="From unit"></select></div>
+<div class="ur"><input type="number" id="uw" step="any" aria-label="To value"><select id="ut" aria-label="To unit"></select></div>
+<label id="udl">DPI (dots per inch)<input type="number" id="ud" value="300"></label>
+<p class="card" id="ufm" style="margin:14px 0 0"></p>
 </section>
 
 <section id="t14">
@@ -318,14 +321,24 @@ $("ti").oninput=()=>{
   if(!began){began=Date.now();tick=setInterval(()=>score(Date.now()-began>=60000),500);score(false)}
   if(Date.now()-began>=60000||$("ti").value.length>=TEXT[$("tl").value].length)score(true);
 };
-const PER={cm:1,mm:.1,in:2.54,ft:30.48,m:100};
-function convert(){
-  const v=parseFloat($("uv").value),dpi=+$("ud").value,f=$("uf").value;
-  if(isNaN(v)||!(dpi>0)){$("o13").textContent="Please enter a value and DPI.";return}
-  const cm=f==="px"?v/dpi*2.54:v*PER[f],fmt=n=>+n.toFixed(4);
-  $("o13").innerHTML=[["Pixel",Math.round(cm/2.54*dpi)],["cm",fmt(cm)],["mm",fmt(cm*10)],["Inch",fmt(cm/2.54)],["Foot",fmt(cm/30.48)],["Metre",fmt(cm/100)]].map(([n,x])=>`<p><b>${x}</b> ${n}</p>`).join("");
+const UN={cm:["Centimetre",1],mm:["Millimetre",.1],m:["Metre",100],in:["Inch",2.54],ft:["Foot",30.48],px:["Pixel",0]};
+for(const id of["uf","ut"])for(const k in UN)$(id).add(new Option(UN[k][0],k));
+$("uf").value="cm";$("ut").value="in";
+const fmt=n=>String(+n.toPrecision(6));
+function convert(rev){
+  const f=$("uf").value,t=$("ut").value,dpi=+$("ud").value,px=f==="px"||t==="px";
+  $("udl").style.display=px?"block":"none";
+  const per=k=>k==="px"?2.54/dpi:UN[k][1],bad=px&&!(dpi>0),k=per(f)/per(t);
+  const inp=$(rev?"uw":"uv"),out=$(rev?"uv":"uw"),v=parseFloat(inp.value);
+  if(bad||isNaN(v)){out.value="";$("uh1").textContent=bad?"Please enter the DPI.":"Please enter a value.";$("uh2").textContent="";$("ufm").textContent="";return}
+  out.value=fmt(rev?v/k:v*k);
+  $("uh1").textContent=$("uv").value+" "+UN[f][0]+" =";
+  $("uh2").textContent=$("uw").value+" "+UN[t][0];
+  $("ufm").innerHTML="<b>Formula:</b> "+(f===t?"same unit, no change":k>=1?"multiply the value by "+fmt(k):"divide the value by "+fmt(1/k));
 }
-["uv","uf","ud"].forEach(id=>$(id).oninput=convert);convert();
+$("uv").oninput=$("uf").onchange=$("ut").onchange=$("ud").oninput=()=>convert(false);
+$("uw").oninput=()=>convert(true);
+convert(false);
 run("g14","o14",async()=>{
   const fs=[...$("zf").files];if(!fs.length)fail("Please select files first.");
   if(fs.reduce((a,f)=>a+f.size,0)>2e8)fail("Please keep the total size under 200 MB.");
