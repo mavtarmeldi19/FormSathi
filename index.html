@@ -48,6 +48,7 @@ input,select{border-radius:12px}
 nav{gap:6px!important;margin-left:4px!important;margin-right:4px!important}nav button{font-size:.75rem!important;min-width:0}
 nav{display:grid!important;grid-template-columns:repeat(3,1fr)}
 .dt{display:grid;grid-template-columns:1fr 1.6fr 1.2fr;gap:8px}
+.out:not(:empty){border:2px solid #7c3aed;border-radius:18px;padding:14px;background:linear-gradient(135deg,#f5f3ff,#fdf2f8);box-shadow:0 8px 22px #7c3aed30}
 </style>
 </head>
 <body>
@@ -207,7 +208,7 @@ run("g5","o5",async()=>{
   const a=date("dob"),b=date("on");if(!a||!b)fail("Please enter both dates.");
   if(a>b)fail("Date of birth cannot be after the selected date.");
   const[y,m,d,t]=age(a,b);
-  $("o5").innerHTML=`<p style="font-size:1.3rem;font-weight:700;color:#4f46e5">${pl(y,"Year")} ${pl(m,"Month")} ${pl(d,"Day")}</p><p>Total ${t.toLocaleString("en-IN")} Days</p>`;
+  $("o5").innerHTML=`<p style="font-size:1.12rem;font-weight:800;color:#4f46e5">${pl(y,"Year")} ${pl(m,"Month")} ${pl(d,"Day")}</p><p>Total ${t.toLocaleString("en-IN")} Days</p>`;
 });
 run("g2","o2",async()=>{
   const fs=[...files.l2];if(!fs.length)fail("Please select photos first.");
