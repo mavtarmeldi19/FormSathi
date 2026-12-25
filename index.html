@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FormSathi – Photo Resize KB, Signature Resize, JPG to PDF, Merge PDF</title>
+<meta name="description" content="Sarkari form ke liye photo aur signature ko 20KB, 50KB me resize karein, JPG to PDF banayein, PDF jodein. Free, files aapke phone me hi rehti hain.">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,sans-serif;background:#f4f6fb;color:#1e293b;line-height:1.6}
+.w{max-width:560px;margin:auto;padding:16px}
+header{text-align:center;padding:10px 0 16px}header h1{color:#4338ca;font-size:1.6rem}
+nav{display:flex;gap:8px;margin-bottom:14px}
+nav button{flex:1;padding:10px 4px;border:1px solid #c7d2fe;border-radius:10px;background:#fff;color:#1e293b;font-weight:600;font-size:.85rem}
+nav button.on{background:#4338ca;color:#fff}
+section{display:none;background:#fff;border-radius:14px;padding:16px;box-shadow:0 2px 10px #0001}section.on{display:block}
+h2{font-size:1.1rem;margin-bottom:8px}
+label{display:block;font-size:.85rem;margin-top:12px;font-weight:600}
+input,select{width:100%;padding:10px;margin-top:4px;border:1px solid #cbd5e1;border-radius:8px;font-size:1rem;background:#fff;color:#1e293b}
+.go{width:100%;margin-top:16px;padding:13px;border:0;border-radius:10px;background:#16a34a;color:#fff;font-size:1rem;font-weight:700}
+.out{margin-top:14px;text-align:center;font-size:.9rem}
+.out img{max-width:100%;max-height:260px;border:1px solid #ddd}
+.out a{display:block;margin-top:10px;padding:12px;background:#4338ca;color:#fff;border-radius:10px;text-decoration:none;font-weight:700}
+p.note,footer{font-size:.8rem;color:#64748b;text-align:center;margin-top:14px}
+
+body{background:#eef2ff;min-height:100vh}
+header{background:linear-gradient(135deg,#4f46e5,#9333ea,#ec4899);color:#fff;border-radius:22px;padding:26px 16px 46px;margin-bottom:-28px}
+header h1{color:#fff;font-size:2rem;letter-spacing:.5px}header p{opacity:.95}
+header span{display:inline-block;margin-top:10px;padding:4px 14px;border-radius:99px;background:#ffffff2e;font-size:.78rem}
+nav{margin:0 10px 16px;position:relative}
+nav button{padding:12px 4px;border:0;border-radius:16px;box-shadow:0 6px 16px #4338ca26;transition:.2s}
+nav button i{display:block;font-style:normal;font-size:1.6rem;line-height:1.5}
+nav button.on{background:linear-gradient(135deg,#4f46e5,#9333ea);transform:translateY(-4px)}
+section{border-radius:20px;padding:20px;box-shadow:0 10px 30px #4338ca1f}
+input[type=file]{border:2px dashed #818cf8;background:#f5f3ff;padding:18px 10px;border-radius:14px}
+input[type=file]::file-selector-button{border:0;border-radius:8px;background:#4f46e5;color:#fff;padding:8px 12px;margin-right:8px;font-weight:600}
+input,select{border-radius:12px}
+.go{background:linear-gradient(90deg,#16a34a,#0d9488);border-radius:14px;box-shadow:0 8px 18px #16a34a40}
+.go:active{transform:scale(.98)}.go:disabled{opacity:.6}
+.out a{background:linear-gradient(90deg,#4f46e5,#9333ea);border-radius:14px}
+</style>
+</head>
+<body>
+<div class="w">
+<header><h1>📄 FormSathi</h1><p>Sarkari form ke free tools</p><span>✅ Free • Bina login • Files safe</span></header>
+<nav><button class="on" data-t="t1"><i>🖼️</i>Photo / Sign</button><button data-t="t2"><i>📑</i>JPG to PDF</button><button data-t="t3"><i>🔗</i>PDF Jodein</button></nav>
+
+<section id="t1" class="on">
+<h2>Photo / Signature Resize</h2>
+<label>Photo chunein<input type="file" id="img" accept="image/*"></label>
+<label>Kya banana hai?<select id="preset">
+<option value="200,230,50">Photo (200×230, 50 KB tak)</option>
+<option value="140,60,20">Signature (140×60, 20 KB tak)</option>
+<option value="350,450,100">Passport size (350×450, 100 KB tak)</option>
+<option value="custom">Apna size</option></select></label>
+<label>Width (px)<input type="number" id="wd" value="200"></label>
+<label>Height (px)<input type="number" id="ht" value="230"></label>
+<label>Zyada se zyada size (KB)<input type="number" id="kb" value="50"></label>
+<p class="note">Form ke notification me likha size zaroor check karein. Photo beech se crop hoti hai.</p>
+<button class="go" id="g1">Resize karein</button><div class="out" id="o1"></div>
+</section>
+
+<section id="t2">
+<h2>JPG / PNG se PDF</h2>
+<label>Ek ya zyada photos chunein<input type="file" id="imgs" accept="image/*" multiple></label>
+<button class="go" id="g2">PDF banayein</button><div class="out" id="o2"></div>
+</section>
+
+<section id="t3">
+<h2>PDF Jodein (Merge)</h2>
+<label>Do ya zyada PDF chunein<input type="file" id="pdfs" accept="application/pdf" multiple></label>
+<p class="note">PDF usi order me judengi jis order me list hoti hain.</p>
+<button class="go" id="g3">Jodein</button><div class="out" id="o3"></div>
+</section>
+
+<p class="note">🔒 Aapki files kahin upload nahi hoti, sab kaam aapke phone me hota hai.</p>
+<footer>© 2026 FormSathi</footer>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll("nav button,section").forEach(e=>e.classList.remove("on"));
+  b.classList.add("on");$(b.dataset.t).classList.add("on");
+});
+$("preset").onchange=e=>{if(e.target.value==="custom")return;[$("wd").value,$("ht").value,$("kb").value]=e.target.value.split(",")};
+function load(f){return new Promise((ok,no)=>{const i=new Image(),u=URL.createObjectURL(f);i.onload=()=>{URL.revokeObjectURL(u);ok(i)};i.onerror=no;i.src=u})}
+function canvas(w,h){const c=document.createElement("canvas");c.width=w;c.height=h;const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,w,h);return[c,x]}
+const blobOf=(c,q)=>new Promise(r=>c.toBlob(r,"image/jpeg",q));
+function result(out,blob,name,preview){
+  const u=URL.createObjectURL(blob);
+  $(out).innerHTML=(preview?`<img src="${u}" alt="result">`:"")+`<p>Size: ${(blob.size/1024).toFixed(1)} KB</p><a href="${u}" download="${name}">⬇️ Download</a>`;
+}
+function run(btn,out,fn){$(btn).onclick=async()=>{
+  $(btn).disabled=true;$(out).textContent="Ho raha hai...";
+  try{await fn()}catch(e){$(out).textContent=e.user||"Yeh file nahi khul payi. Dusri file try karein."}
+  $(btn).disabled=false;
+}}
+const fail=m=>{throw{user:m}};
+run("g1","o1",async()=>{
+  const f=$("img").files[0];if(!f)fail("Pehle photo chunein.");
+  const w=+$("wd").value,h=+$("ht").value,max=+$("kb").value*1024;
+  if(!(w>0&&h>0&&max>0&&w<=4000&&h<=4000))fail("Width, height aur KB sahi bharein.");
+  const i=await load(f),[c,x]=canvas(w,h),s=Math.max(w/i.width,h/i.height);
+  x.drawImage(i,(w-i.width*s)/2,(h-i.height*s)/2,i.width*s,i.height*s);
+  let q=.95,b=await blobOf(c,q);
+  while(b.size>max&&q>.1){q-=.05;b=await blobOf(c,q)}
+  if(b.size>max)fail("Itne kam KB me nahi ho paya. Width/height chhoti karein.");
+  result("o1",b,"resized.jpg",true);
+});
+run("g2","o2",async()=>{
+  const fs=[...$("imgs").files];if(!fs.length)fail("Pehle photos chunein.");
+  const doc=await PDFLib.PDFDocument.create();
+  for(const f of fs){
+    const i=await load(f),k=Math.min(1,2000/Math.max(i.width,i.height)),w=Math.round(i.width*k),h=Math.round(i.height*k),[c,x]=canvas(w,h);
+    x.drawImage(i,0,0,w,h);
+    const j=await doc.embedJpg(await (await blobOf(c,.85)).arrayBuffer());
+    const land=w>h,pw=land?842:595,ph=land?595:842,s=Math.min(pw/w,ph/h);
+    doc.addPage([pw,ph]).drawImage(j,{x:(pw-w*s)/2,y:(ph-h*s)/2,width:w*s,height:h*s});
+  }
+  result("o2",new Blob([await doc.save()],{type:"application/pdf"}),"photos.pdf");
+});
+run("g3","o3",async()=>{
+  const fs=[...$("pdfs").files];if(fs.length<2)fail("Kam se kam 2 PDF chunein.");
+  const doc=await PDFLib.PDFDocument.create();
+  for(const f of fs){const s=await PDFLib.PDFDocument.load(await f.arrayBuffer());(await doc.copyPages(s,s.getPageIndices())).forEach(p=>doc.addPage(p))}
+  result("o3",new Blob([await doc.save()],{type:"application/pdf"}),"merged.pdf");
+});
+</script>
+</body>
+</html>
